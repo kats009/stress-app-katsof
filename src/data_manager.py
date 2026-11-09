@@ -87,8 +87,10 @@ def cargar_registros():
         datos = datos[COLUMNAS].copy()
 
         # Validar fechas
-        datos["fecha"] = pd.to_datetime(
-            datos["fecha"], errors="coerce"
+        # Convertir cada valor por separado permite leer archivos que mezclan
+        # fechas simples (YYYY-MM-DD) y fechas con hora (YYYY-MM-DD HH:MM:SS).
+        datos["fecha"] = datos["fecha"].apply(
+            lambda fecha: pd.to_datetime(fecha, errors="coerce")
         )
 
         # Validar niveles de estrés
@@ -167,4 +169,3 @@ def guardar_registro(fecha, nivel, nota=""):
 
     except (OSError, ValueError, TypeError):
         return False
-
